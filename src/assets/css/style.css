@@ -380,7 +380,7 @@ ul#post-list {
   border-radius: 20px;
   display: inline-block;
   list-style: none;
-  margin-top: 10px;
+  margin: 10px 4px 0 4px;
   padding: 3px 10px;
 }
 
