@@ -7,4 +7,4 @@ link:
   desc: "I live in Tokyo. I'm from Sydney. I speak in declarative sentences. Sometimes."
 ---
 
-I revised the design of my microblog.
+I revised the design of [my microblog](https://updates.inqk.net) (the site you're reading right now).
