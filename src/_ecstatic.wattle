@@ -99,11 +99,11 @@
 
 (defn- frame
   """
-  Returns the page with the navigation, the profile and the footer around
+  Returns the page with the header, the navigation and the footer around
   the body. url is the page's URL, ending in `.html`, or in `/` for a
   directory page.
   """
-  [site {:keys [title description url profile?]} & body]
+  [site {:keys [title description url]} & body]
   (def asset (fn [path] (string path "?v=" (site :revision))))
   (hiccup/html5
     [:html {:lang "en"}
@@ -124,47 +124,87 @@
       [:link {:rel "alternate" :type "application/json" :href "/feed.json"
               :title (string site-title " - JSON Feed")}]
       [:link {:rel "icon" :href (asset "/assets/images/favicon.ico")}]
+      [:link {:rel "preload" :href "/assets/fonts/SourceSans3-Regular.woff2"
+              :as "font" :type "font/woff2" :crossorigin ""}]
       [:link {:rel "stylesheet" :href (asset "/assets/css/style.css")}]]
      [:body
-      [:nav.main-nav
-       (unless (= url "/")
-         [:a.normal {:href "/"} " " [:span.arrow "←"] " Home"])
-       [:a {:href "/about.html" :class (if (= url "/about.html") "selected" "")} "About"]
-       [:a {:href "/feeds.html" :class (if (= url "/feeds.html") "selected" "")} "Feeds"]
-       [:a {:href (archive-url "weeknotes" (fmt "%Y" ((find weeknotes? (site :posts)) :date)))
-            :class (if (string/find "/weeknotes" url) "selected" "")}
-        "Weeknotes"]]
-      (when profile?
-        [:div.profile
-         [:section#wrapper
-          [:header
-           [:a {:href site-url}
-            [:img#avatar {:src (author :avatar) :width "96" :height "96"}]]
-           [:h1 [:a {:href site-url} (author :name)]]
-           [:h4 site-tagline]]]])
-      [:section#wrapper body]
-      [:footer#footer
-       [:section#wrapper
+      [:div.wrapper
+       [:header.site-header
+        [:a.identity {:href "/"}
+         [:img.avatar {:src (author :avatar) :width "44" :height "44" :alt ""}]
+         [:span.identity-text
+          [:span.name (author :name)]
+          [:span.tagline site-tagline]]]
+        [:nav.main-nav
+         [:a {:href "/about.html" :class (if (= url "/about.html") "selected" "")} "About"]
+         [:a {:href "/feeds.html" :class (if (= url "/feeds.html") "selected" "")} "Feeds"]
+         [:a {:href (archive-url "weeknotes" (fmt "%Y" ((find weeknotes? (site :posts)) :date)))
+              :class (if (string/find "/weeknotes" url) "selected" "")}
+          "Weeknotes"]]]
+       [:main body]
+       [:footer.site-footer
         [:ul
          [:li [:a {:href "/feed.xml"} "RSS"]]
          [:li [:a {:href "/feed.json"} "JSON Feed"]]]]]]]))
 
+(def- excerpt-size 200)
+
+(defn- shorten
+  "Cuts the text at the last space before excerpt-size characters."
+  [text]
+  (if (<= (length text) excerpt-size)
+    text
+    (let [cut (string/slice text 0 excerpt-size)
+          space (last (string/find-all " " cut))]
+      (string (string/trimr (string/slice cut 0 (or space excerpt-size)) " ,;:") "…"))))
+
+(defn- excerpt
+  "Returns the shortened text of the first list item in the post, if it has one."
+  [post]
+  (def html (post :html))
+  (when-let [start (string/find "<li>" html)
+             end (string/find "</li>" html start)]
+    (shorten (string/trim (text-of (string/slice html (+ start 4) end))))))
+
+(defn- entry
+  "Returns a post as it appears in a list: a card if titled, else the note."
+  [post]
+  (def time
+    [:a.u-url.time {:href (post :url)}
+     [:time.dt-published {:datetime (date-attr (post :date))} (fmt "%H:%M" (post :date))]])
+  (if (title? post)
+    (let [items (length (string/find-all "<li>" (post :html)))
+          summary (excerpt post)]
+      [:article.h-entry.card
+       [:div.card-meta
+        [:span.kind
+         (if (weeknotes? post)
+           (string "Weeknotes · " items (if (= items 1) " item" " items"))
+           (or (first (post :categories)) "Post"))]
+        time]
+       [:h3.p-name [:a {:href (post :url)} (post :title)]]
+       (when summary [:p.p-summary summary])])
+    [:article.h-entry.note
+     [:div.e-content.post-body (hiccup/raw (post :html))]
+     time]))
+
 (defn- post-list
-  "Returns the list of posts, as on the home page and the timeline."
-  [posts]
-  [:ul#post-list
-   (map (fn [post]
-          [[:li
-            [:article
-             (if (title? post)
-               [:header [:h2 [:a {:href (post :url)} (post :title)]]]
-               [:section.post-body (hiccup/raw (post :html))])
-             [:a.u-url {:href (post :url)}
-              [:aside.dates
-               [:time.dt-published {:datetime (date-attr (post :date))}
-                (string "→ " (fmt "%-I:%M %p, %b %-d" (post :date)))]]]]]
-           [:span.separator [:span.divider]]])
-        posts)])
+  """
+  Returns the posts grouped by day, as on the home page and the timeline. The
+  year is shown only for days outside the year the site was built.
+  """
+  [site posts]
+  (def this-year (fmt "%Y" (site :time)))
+  [:div#post-list
+   (map (fn [day]
+          (def t ((first day) :date))
+          [:section.day
+           [:h2.day-date
+            [:time {:datetime (fmt "%Y-%m-%d" t)}
+             [:span.weekday (fmt "%a" t)] " "
+             [:span.date (fmt (if (= this-year (fmt "%Y" t)) "%-d %b" "%-d %b %Y") t)]]]
+           [:div.day-posts (map entry day)]])
+        (partition-by #(fmt "%Y-%m-%d" ($ :date)) posts))])
 
 ; Pages
 
@@ -194,12 +234,10 @@
                             [:a {:href (archive-url category year)} category]
                             (when (< i (dec (length (post :categories)))) ", ")])
                          (pairs (post :categories)))]]]
-                 [:section.e-content.post-body (hiccup/raw (post :html))]]
-                [:section#post-meta.clearfix
-                 [:img#avatar.avatar {:src (author :avatar) :width "96" :height "96"}]
-                 [:div
-                  [:span.p-author.h-card.dark (author :name)]
-                  [:span [:a {:href (author :url)} (author :site)]]]])})
+                 [:section.e-content.post-body (hiccup/raw (post :html))]
+                 [:footer#post-meta
+                  "Written by "
+                  [:a.p-author.h-card {:href (author :url)} (author :name)]]])})
 
 (defn- plain-page
   "Returns a page from the source, such as `about.md`, in the frame."
@@ -207,9 +245,8 @@
   {:path (string/slice (page :url) 1)
    :body (frame site {:title (string (page :title) " - " site-title)
                       :description site-description
-                      :url (page :url)
-                      :profile? (get-in page [:front-matter :profile])}
-                (hiccup/raw (page :html)))})
+                      :url (page :url)}
+                [:article.page (hiccup/raw (page :html))])})
 
 (defn- timelines
   """
@@ -236,7 +273,7 @@
                            (fmt "%b %-d, %Y" ((first posts) :date))
                            (hiccup/raw " &ndash; ")
                            (fmt "%b %-d, %Y" ((last posts) :date))]]]]
-                       (post-list posts)
+                       (post-list site posts)
                        [:nav#post-nav
                         (when newer
                           [:span.prev
@@ -253,12 +290,12 @@
 
 (defn- home [site]
   {:path "index.html"
-   :body (frame site {:title site-title :description site-description :url "/" :profile? true}
-                (post-list (take per-page (site :posts)))
+   :body (frame site {:title site-title :description site-description :url "/"}
+                (post-list site (take per-page (site :posts)))
                 [:nav#post-nav
                  [:span.next
                   [:a {:href (latest-timeline-url site)}
-                   "All Posts " [:span.arrow "→"]]]])})
+                   "Older posts " [:span.arrow "→"]]]])})
 
 (defn- archives
   """
