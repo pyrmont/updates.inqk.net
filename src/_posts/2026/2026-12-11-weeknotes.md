@@ -18,7 +18,7 @@ categories: ["weeknotes"]
 
   - Unsurprisingly, then, when Hashimoto announced a few months ago that he had started a new company, Superlogical, to make a new terminal, Rex. I was not that enthused. Still, I find Hashimoto an interesting developer, so I was curious to try it. Well, Rex was [released this week](https://www.superlogical.com/updates/rex-available-to-everyone) and I’ve sort of tried it. I installed it, but once I understood how it worked, I realised it wasn’t for me. I like the idea of a great terminal experience that works across my Mac, my iPhone and my iPad but I think I already have that with Ghostty/Blink and the multiplexer, tmux.
 
-  - The one thing I didn’t have was a great way to jump into an existing tmux session. It occurred to me that I could probably whip something up with Claude that would run on my Raspberry Pi. Sure enough, while I waited for _Hex_ to start, I got something halfway decent. I’m not sure if it makes sense to release it given it’s so tailored to my setup but [this is what it looks like]().
+  - The one thing I didn’t have was a great way to jump into an existing tmux session. It occurred to me that I could probably whip something up with Claude that would run on my Raspberry Pi. Sure enough, while I waited for _Hex_ to start, I got something halfway decent. I’m not sure if it makes sense to release it given it’s so tailored to my setup but [this is what it looks like](https://asciinema.org/a/B4fDsDjcjVAaV9gV).
 
 - Oh God, it’s been 20 years since _Casino Royale_. Pseudonymous YouTuber Pentex Productions has a [video essay](https://youtu.be/48L00I9tZSk?si=mqEHoGzKwLy0n6nI) about the film I thought was quite good.
 
