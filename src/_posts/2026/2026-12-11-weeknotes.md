@@ -4,7 +4,7 @@ title: "Weeknotes #360"
 categories: ["weeknotes"]
 ---
 
-- _Hexed_ came out in Japan and I dragged Emma and John to see it with me. I think the critical consensus is that this is too cliched but I had a blast and I hope I have an excuse to see it again while it’s still in theatres. I feel similarly to how I did [after _Super Mario Galaxy_]: this is a fun movie to see that a family can enjoy.
+- _Hexed_ came out in Japan and I dragged Emma and John to see it with me. I think the critical consensus is that this is too cliched but I had a blast and I hope I have an excuse to see it again while it’s still in theatres. I feel similarly to how I did [after _Super Mario Galaxy_](https://updates.inqk.net/post/1777644420.html): this is a fun movie to see that a family can enjoy. Don’t expect more than that.
 
 - I played basketball on Monday with the group from work. Perhaps because it was the last practice for the year, a decent number of people came along this time and we were able to have a couple of full-court scrimmages. It was a lot of fun. Since it was the last practice, I thought it would be the last time I’d play for the year but during the week one of the attendees invited me to to a different group’s practice on Monday.
 
