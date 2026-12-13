@@ -432,7 +432,11 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
 
 /* Footer */
 
-.site-footer { padding-top: 28px; }
+.site-footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
 
 .site-footer ul {
   display: flex;
@@ -444,8 +448,12 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
   font-size: 14px;
 }
 
-/* On a post, raise the feed links onto the 'Written by' line */
-main:has(#post-meta) + .site-footer { padding-top: 0; }
+/* On a post, the rule is above 'Written by' and the feed links sit on its line */
+main:has(#post-meta) + .site-footer {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 
 main:has(#post-meta) + .site-footer ul {
   width: fit-content;
